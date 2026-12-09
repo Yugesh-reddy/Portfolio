@@ -1,7 +1,8 @@
 import type { Metadata } from "next"
+import { notFound } from "next/navigation"
 import { DownloadIcon, ExternalLinkIcon, FileTextIcon } from "lucide-react"
 
-import { SHARE_IMAGES, X_HANDLE } from "@/config/site"
+import { RESUME_AVAILABLE, SHARE_IMAGES, X_HANDLE } from "@/config/site"
 import { Button } from "@/components/ui/button"
 import {
   PageHeading,
@@ -23,6 +24,7 @@ const DOWNLOAD_NAME = `${USER.displayName.replace(/\s+/g, "-")}-Resume.pdf`
 export const metadata: Metadata = {
   title,
   description,
+  ...(RESUME_AVAILABLE ? {} : { robots: { index: false, follow: false } }),
   alternates: {
     canonical: "/resume",
   },
@@ -40,6 +42,10 @@ export const metadata: Metadata = {
 }
 
 export default function ResumePage() {
+  if (!RESUME_AVAILABLE) {
+    notFound()
+  }
+
   return (
     <div className="screen-line-bottom min-h-svh">
       <PageHeading>

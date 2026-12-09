@@ -1,8 +1,8 @@
 "use client"
 
-import type { ReactNode } from "react"
+import { useMemo, type ReactNode } from "react"
 import { formatCompactNumber } from "@/utils/format"
-import { format } from "date-fns"
+import { format, parseISO } from "date-fns"
 import { useReducedMotion } from "motion/react"
 
 import { Grid } from "@/components/charts/grid"
@@ -11,7 +11,11 @@ import { LineChart } from "@/components/charts/line-chart"
 import { ChartTooltip } from "@/components/charts/tooltip"
 
 import { getAgentLogoUrl, getModelLogoUrl } from "../lib/provider-logo"
-import type { TokscaleUsageEntry } from "../lib/tokscale-parser"
+import type {
+  TokscaleCompactPoint,
+  TokscaleDailyBreakdownMap,
+  TokscaleUsageEntry,
+} from "../lib/tokscale-parser"
 import { ProviderLogo } from "./provider-logo"
 
 const USD_FORMATTER = new Intl.NumberFormat("en-US", {
@@ -20,7 +24,7 @@ const USD_FORMATTER = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
 })
 
-export interface TokensChartPoint {
+interface TokensChartPoint {
   date: Date
   tokens: number
   cost: number
@@ -72,10 +76,17 @@ function renderTokensTooltip({
   index: number
 }) {
   const data = point as unknown as TokensChartPoint
+  const hasBreakdown = data.agents.length > 0 || data.models.length > 0
 
   return (
     <div className="min-w-52 px-3 py-2.5">
-      <div className="mb-2 flex items-center justify-between gap-4 text-sm text-chart-tooltip-foreground">
+      <div
+        className={
+          hasBreakdown
+            ? "mb-2 flex items-center justify-between gap-4 text-sm text-chart-tooltip-foreground"
+            : "flex items-center justify-between gap-4 text-sm text-chart-tooltip-foreground"
+        }
+      >
         <span>{format(data.date, "EEE, MMM d")}</span>
         <span className="font-medium tabular-nums">
           {formatCompactNumber(data.tokens)} / {USD_FORMATTER.format(data.cost)}
@@ -93,14 +104,38 @@ function renderTokensTooltip({
   )
 }
 
-export function TokensChart({ data }: { data: TokensChartPoint[] }) {
+export function TokensChart({
+  series,
+  breakdown,
+}: {
+  series: TokscaleCompactPoint[]
+  breakdown?: TokscaleDailyBreakdownMap | null
+}) {
   const shouldReduceMotion = useReducedMotion()
+
+  const chartData = useMemo<TokensChartPoint[]>(() => {
+    const maxTokens = Math.max(...series.map(([, tokens]) => tokens), 0)
+    const maxCost = Math.max(...series.map(([, , cost]) => cost), 0)
+
+    return series.map(([dateKey, tokens, cost]) => {
+      const dayBreakdown = breakdown?.[dateKey]
+      return {
+        date: parseISO(dateKey),
+        tokens,
+        cost,
+        tokensPercent: maxTokens > 0 ? (tokens / maxTokens) * 100 : 0,
+        costPercent: maxCost > 0 ? (cost / maxCost) * 100 : 0,
+        agents: dayBreakdown?.agents ?? [],
+        models: dayBreakdown?.models ?? [],
+      }
+    })
+  }, [series, breakdown])
 
   return (
     <LineChart
       animationDuration={shouldReduceMotion ? 0 : 700}
       aspectRatio="2 / 1"
-      data={data as unknown as Record<string, unknown>[]}
+      data={chartData as unknown as Record<string, unknown>[]}
       margin={{ bottom: 40, left: 20, right: 20, top: 20 }}
       xDataKey="date"
     >

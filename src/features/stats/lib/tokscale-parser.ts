@@ -39,6 +39,22 @@ export interface TokscaleBiggestDay {
   cost: number
 }
 
+export type TokscaleCompactPoint = [date: string, tokens: number, cost: number]
+
+export interface TokscaleDailyBreakdown {
+  agents: TokscaleUsageEntry[]
+  models: TokscaleUsageEntry[]
+}
+
+export type TokscaleDailyBreakdownMap = Record<string, TokscaleDailyBreakdown>
+
+export interface TokscaleMonthlySummary {
+  month: string
+  activeDays: number
+  tokens: number
+  cost: number
+}
+
 export interface TokscaleInsights {
   stats: TokscaleStats
   models: TokscaleModelUsage[]
@@ -303,6 +319,72 @@ export function getActiveTokscaleSeries(
   series: TokscaleDailyPoint[]
 ): TokscaleDailyPoint[] {
   return series.filter((point) => point.tokens > 0 || point.cost > 0)
+}
+
+function roundUsd(value: number): number {
+  return Math.round(value * 100) / 100
+}
+
+export function toCompactSeries(
+  series: TokscaleDailyPoint[]
+): TokscaleCompactPoint[] {
+  return series.map((point) => [
+    point.date.slice(0, 10),
+    point.tokens,
+    roundUsd(point.cost),
+  ])
+}
+
+export function toDailyBreakdown(
+  series: TokscaleDailyPoint[]
+): TokscaleDailyBreakdownMap {
+  const breakdown: TokscaleDailyBreakdownMap = {}
+
+  for (const point of series) {
+    const dateKey = point.date.slice(0, 10)
+    breakdown[dateKey] = {
+      agents: point.agents.map((entry) => ({
+        name: entry.name,
+        tokens: entry.tokens,
+        cost: roundUsd(entry.cost),
+      })),
+      models: point.models.map((entry) => ({
+        name: entry.name,
+        tokens: entry.tokens,
+        cost: roundUsd(entry.cost),
+      })),
+    }
+  }
+
+  return breakdown
+}
+
+export function toMonthlySummary(
+  series: TokscaleDailyPoint[]
+): TokscaleMonthlySummary[] {
+  const byMonth = new Map<
+    string,
+    { activeDays: number; tokens: number; cost: number }
+  >()
+
+  for (const point of series) {
+    if (point.tokens <= 0 && point.cost <= 0) continue
+
+    const month = point.date.slice(0, 7)
+    const current = byMonth.get(month) ?? { activeDays: 0, tokens: 0, cost: 0 }
+    byMonth.set(month, {
+      activeDays: current.activeDays + 1,
+      tokens: current.tokens + point.tokens,
+      cost: current.cost + point.cost,
+    })
+  }
+
+  return [...byMonth.entries()].map(([month, summary]) => ({
+    month,
+    activeDays: summary.activeDays,
+    tokens: summary.tokens,
+    cost: roundUsd(summary.cost),
+  }))
 }
 
 export function buildTokscaleInsights(data: RawInitialData): TokscaleInsights {

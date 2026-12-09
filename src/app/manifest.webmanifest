@@ -1,7 +1,7 @@
 {
   "short_name": "Yugesh",
   "name": "Yugesh Reddy Sappidi",
-  "description": "AI Engineer working on adversarial robustness and AI safety.",
+  "description": "AI Engineer working on LLM safety, evaluation, and inference systems.",
   "icons": [
     {
       "src": "/favicon.svg",

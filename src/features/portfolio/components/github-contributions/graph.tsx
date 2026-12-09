@@ -3,6 +3,7 @@
 import { use, useCallback, useState } from "react"
 import { LoaderIcon } from "lucide-react"
 
+import { GITHUB_USERNAME } from "@/config/site"
 import { formatDate } from "@/lib/format-date"
 import { Tooltip, TooltipContent } from "@/components/base/ui/tooltip"
 import type { Activity } from "@/registry/components/contribution-graph"
@@ -47,6 +48,28 @@ export function GitHubContributionGraph({
     setHovered(null)
   }, [])
 
+  const profileUrl = `https://github.com/${GITHUB_USERNAME}`
+
+  if (data.length === 0) {
+    return (
+      <div className="flex items-baseline justify-between gap-4 px-4 py-6 text-sm text-muted-foreground">
+        <div className="flex min-w-0 items-baseline gap-3">
+          <span className="pointer-events-none shrink-0 font-mono text-xs leading-none text-zinc-400 select-none dark:text-zinc-700">
+            FIG_002
+          </span>
+          <a
+            href={profileUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-foreground link-underline"
+          >
+            View contributions on GitHub.
+          </a>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <ContributionGraph
       className="mx-auto gap-4 py-4"
@@ -90,10 +113,15 @@ export function GitHubContributionGraph({
               <span className="pointer-events-none shrink-0 font-mono text-xs leading-none text-zinc-400 select-none dark:text-zinc-700">
                 FIG_002
               </span>
-              <span className="whitespace-normal">
+              <a
+                href={profileUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="whitespace-normal link-underline hover:text-foreground"
+              >
                 {totalCount.toLocaleString("en")} contributions in the past 365
                 days.
-              </span>
+              </a>
             </div>
           )}
         </ContributionGraphTotalCount>

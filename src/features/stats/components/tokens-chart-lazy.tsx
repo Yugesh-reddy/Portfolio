@@ -5,7 +5,10 @@ import dynamic from "next/dynamic"
 
 import { Skeleton } from "@/components/ui/skeleton"
 
-import type { TokensChartPoint } from "./tokens-chart"
+import type {
+  TokscaleCompactPoint,
+  TokscaleDailyBreakdownMap,
+} from "../lib/tokscale-parser"
 
 const TokensChart = dynamic(
   () => import("./tokens-chart").then((mod) => mod.TokensChart),
@@ -15,9 +18,16 @@ const TokensChart = dynamic(
   }
 )
 
-export function LazyTokensChart({ data }: { data: TokensChartPoint[] }) {
+export function LazyTokensChart({
+  series,
+}: {
+  series: TokscaleCompactPoint[]
+}) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [shouldRender, setShouldRender] = useState(false)
+  const [breakdown, setBreakdown] = useState<TokscaleDailyBreakdownMap | null>(
+    null
+  )
 
   useEffect(() => {
     const node = containerRef.current
@@ -36,10 +46,29 @@ export function LazyTokensChart({ data }: { data: TokensChartPoint[] }) {
     return () => observer.disconnect()
   }, [shouldRender])
 
+  useEffect(() => {
+    if (!shouldRender || breakdown !== null) return
+
+    const controller = new AbortController()
+
+    fetch("/api/stats/daily", { signal: controller.signal })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: unknown) => {
+        if (payload && typeof payload === "object" && !Array.isArray(payload)) {
+          setBreakdown(payload as TokscaleDailyBreakdownMap)
+        }
+      })
+      .catch(() => {
+        // Tooltip still displays date, tokens, and cost without the breakdown.
+      })
+
+    return () => controller.abort()
+  }, [shouldRender, breakdown])
+
   return (
     <div ref={containerRef}>
       {shouldRender ? (
-        <TokensChart data={data} />
+        <TokensChart series={series} breakdown={breakdown} />
       ) : (
         <Skeleton className="aspect-2/1 w-full rounded-lg" />
       )}

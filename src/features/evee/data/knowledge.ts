@@ -8,8 +8,12 @@ export const YUGESH_KNOWLEDGE = `
 - **Bio**: He works on the gap between a model that demos well and a model you can ship: whether it holds up under attack, what it costs per query, and whether the output is grounded in something verifiable.
 - **How he works**: Every project ships with baselines it could lose to, bootstrap confidence intervals rather than single numbers, and an ablation designed to explain the headline result away. He publishes negative results (see the DPO regression in MediCS) instead of dropping them.
 - **Contact & Links**:
+  - Website: https://yugeshsappidi.me
   - Email: yugeshreddysappidi@gmail.com
   - GitHub: https://github.com/Yugesh-reddy
+  - LinkedIn: https://www.linkedin.com/in/ysapp
+  - X: https://x.com/Yugeshsapp
+- **AI Token Usage Stats**: Live coding-agent token usage and model breakdown tracked on the portfolio at /#stats.
 
 ---
 
@@ -150,5 +154,6 @@ export const YUGESH_KNOWLEDGE = `
 1. **Why medical code-switching jailbreaks are a serious safety problem** (/blog/medical-code-switching-jailbreaks): aligned models refuse a harmful medical request in English and comply when the same request mixes languages mid-sentence. Both a fairness failure and a real attack surface, and the reason MediCS exists.
 2. **Why DPO sometimes makes safety worse: a cautionary result** (/blog/why-dpo-fails-on-top-of-sft): layering DPO on a working safety SFT checkpoint regressed safety by 15 points. The mechanism, and the rule it implies about when DPO's premise holds.
 3. **Building an adaptive red-team attacker** (/blog/adaptive-red-team-attacker): the five multilingual attack techniques in MediCS and the Thompson-Sampling bandit that learns which one to use per harm category, instead of firing a fixed template battery.
-4. **Building Melanoma Tissue Volumes** (/blog/building-melanoma-tissue-volumes): a zero-backend browser tool that renders a 70-channel microscopy volume in 3D, analyzes any region deterministically, and wraps it in a grounded, safely agentic AI assistant.
+4. **AdaTTT, version one to version two: what changed and why** (/blog/adattt-version-one-to-version-two): how the second version of AdaTTT tested harder questions about gated test-time training, uncovered a +7.57 point CLIP encoder effect and three silent gradient/target bugs, and found that confidence-based abstention paid off far more than adaptation under noise.
+5. **Building Melanoma Tissue Volumes** (/blog/building-melanoma-tissue-volumes): a zero-backend browser tool that renders a 70-channel microscopy volume in 3D, analyzes any region deterministically, and wraps it in a grounded, safely agentic AI assistant.
 `

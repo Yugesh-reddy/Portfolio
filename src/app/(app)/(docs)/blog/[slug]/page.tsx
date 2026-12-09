@@ -91,15 +91,16 @@ function getPageJsonLd(doc: Doc): WithContext<PageSchema> {
     "@type": "BlogPosting",
     headline: doc.metadata.title,
     description: doc.metadata.description,
-    image: doc.metadata.image || SITE_INFO.ogImage,
-    url: `${SITE_INFO.url}${getDocUrl(doc)}`,
+    image: new URL(doc.metadata.image || SITE_INFO.ogImage, SITE_INFO.url).href,
+    url: new URL(getDocUrl(doc), SITE_INFO.url).href,
     datePublished: new Date(doc.metadata.createdAt).toISOString(),
     dateModified: new Date(doc.metadata.updatedAt).toISOString(),
     author: {
       "@type": "Person",
       name: USER.displayName,
       identifier: USER.username,
-      image: USER.avatar,
+      url: SITE_INFO.url,
+      image: new URL(USER.avatar, SITE_INFO.url).href,
     },
   }
 }

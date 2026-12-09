@@ -1,7 +1,8 @@
 # Yugesh Reddy Sappidi
 
-> AI Engineer focused on adversarial robustness and AI safety across language,
-> vision-language, and multi-agent systems. Based in Chicago, IL, USA.
+> AI Engineer working on LLM safety, evaluation, and inference systems. Based in
+> Chicago, IL, USA. Completed MS in Computer Science at UIC in May 2026 (3.9 GPA)
+> and open to AI engineering roles building production LLM systems.
 > This file gives AI agents and crawlers a concise, structured summary of who
 > Yugesh is and where to find authoritative details.
 
@@ -9,22 +10,33 @@
 
 - Name: Yugesh Reddy Sappidi
 - Role: AI Engineer
-- Focus: Adversarial robustness, AI safety, LLM red teaming, RAG, fine-tuning (SFT/DPO), test-time adaptation
+- Focus: LLM safety, adversarial robustness, red teaming, evaluation, RAG, fine-tuning (SFT/DPO), inference systems
 - Location: Chicago, IL, USA
 - Pronouns: he/him
+- Website: https://yugeshsappidi.me
 - GitHub: https://github.com/Yugesh-reddy
+- LinkedIn: https://www.linkedin.com/in/ysapp
+- X: https://x.com/Yugeshsapp
+- YouTube: https://www.youtube.com/@y-sapp
 - Email: yugeshreddysappidi@gmail.com
 
 ## Summary
 
-Yugesh is an AI Engineer working at the intersection of two questions: how to
-break an AI system, and how to make it unbreakable. He builds production-grade
-ML research systems around retrieval-augmented generation, context engineering,
-red teaming, fine-tuning (SFT/DPO), and test-time adaptation, with an emphasis
-on making models robust across languages — treated as both a safety and a
-fairness problem. His recent work probes where modern LLMs and vision-language
-models fail under adversarial pressure, then designs adaptive defenses that
-learn and improve rather than relying on static guardrails.
+Yugesh is an AI Engineer focused on LLM safety, evaluation, and inference. He
+cares about what makes a model ready for real users: reliability, cost, and
+answers grounded in evidence. Every project ships with strong baselines,
+bootstrap confidence intervals, and ablations, and he publishes negative results
+when evidence challenges an approach.
+
+## Education
+
+- Master of Science in Computer Science — University of Illinois Chicago (UIC),
+  Chicago, IL (Aug 2024 – May 2026). GPA: 3.9 / 4.0. Coursework: Computer
+  Algorithms, Permissionless Systems, Data Science, Agentic Systems, Visual
+  Analytics, Natural Language Processing, Visual Data Science, Data &
+  Algorithmic Fairness, Deep Learning for Computer Vision.
+- Bachelor of Technology in Computer Engineering — Sreenidhi Institute of
+  Science and Technology (SNIST), Hyderabad, IN (2019 – 2023).
 
 ## Experience
 
@@ -36,54 +48,69 @@ learn and improve rather than relying on static guardrails.
   WhatsApp sessions; containerized with Docker and orchestrated on Kubernetes
   (Helm), cutting response failures by 60%.
 - Web Development & Design Intern — Grohubz, Hyderabad, IN (Jun 2023 – Aug 2023).
-  Built responsive React.js UIs for an Instagram DM automation platform; state
-  management with React Hooks and Redux; Docker Compose orchestration; 95% test
-  coverage with Mocha.
+  Built responsive React.js UIs for an Instagram DM automation platform (+19%
+  user engagement); state management with React Hooks and Redux (-40% retrieval
+  time, +25% performance); Docker Compose orchestration; 95% test coverage with
+  Mocha.
 
 ## Selected Projects
 
-- Mnemo — One Shared, Versioned Memory for Coding Agents:
+- Mnemo — One Shared, Versioned Memory for Coding Agents (Jun 2026 – present):
   https://github.com/Yugesh-reddy/Mnemo
-- MediCS — Adversarial Robustness for Medical LLMs:
+- MediCS — Red-Teaming and Defending a Medical LLM (Feb 2026 – May 2026):
   https://github.com/Yugesh-reddy/MediCS-Red-Teaming
-- Custos — Adaptive Immune Defense for Multi-Agent LLM Networks:
-  https://github.com/Yugesh-reddy/Custos-Multi-Agent-Network
-- AdaTTT — Deciding When a Vision-Language Model Should Adapt:
+- AdaTTT — Deciding When a Vision-Language Model Should Adapt (Mar 2026 – Jul 2026):
   https://github.com/Yugesh-reddy/AdaTTT-Adaptive-Test-Time-Training
-- LLM Reasoning & Factuality:
-  https://github.com/Yugesh-reddy/LLM-Reasoning-and-Factuality
-- Melanoma Tissue Volumes — Microscopy Analysis Dashboard:
+- Melanoma Tissue Volumes — 3D Pathology and a Grounded AI Agent (Nov 2025 – Feb 2026):
   https://github.com/Yugesh-reddy/Melanoma-Tissue-Volumes
-- Fleet — Flutter Road-Trip Planner & Destination Discovery:
+- LLM Reasoning & Factuality — What Actually Helps, and Where (Apr 2025 – May 2025):
+  https://github.com/Yugesh-reddy/LLM-Reasoning-and-Factuality
+- Fleet — Flutter Road-Trip Planner (Jan 2023 – Oct 2023):
   https://github.com/Yugesh-reddy/Fleet--Flutter-Travel-App
+- Gambit — A Model Router I Killed When the Evidence Did Not Hold (Jul 2025 – Aug 2026, stopped / negative result postmortem):
+  https://github.com/Yugesh-reddy/Gambit
 
 ## Certifications
 
+- AWS Certified AI Practitioner — Amazon Web Services (Jul 2026).
+  https://www.credly.com/badges/7ae55924-7cee-432a-b257-88ba20eea3d3/public_url
+- Basic Life Support (BLS) Provider — American Heart Association (Apr 2025).
+  https://ecards.heart.org/student/eCards?cid=9A6E8C29-10F2-40AA-AB1D-C26028ACA102
 - The Complete 2024 Web Development Bootcamp — Udemy (Jan 2024).
   https://www.udemy.com/certificate/UC-df915780-fc98-480c-8441-dd734da33727/
 
 ## Writing
 
 - Blog: /blog
+- Why DPO sometimes makes safety worse: a cautionary result —
+  /blog/why-dpo-fails-on-top-of-sft
+- AdaTTT, version one to version two: what changed and why —
+  /blog/adattt-version-one-to-version-two
+- Building an adaptive red-team attacker: five techniques and a bandit that learns —
+  /blog/adaptive-red-team-attacker
+- Why medical code-switching jailbreaks are a serious safety problem —
+  /blog/medical-code-switching-jailbreaks
 - Building Melanoma Tissue Volumes: real-time 3D pathology and a grounded AI
   agent, entirely in the browser — /blog/building-melanoma-tissue-volumes
 
 ## Site Sections
 
 - Home / About: /#about
-- Education: /#education
+- Tech Stack: /#tech-stack
 - Experience: /#experience
 - Projects: /#projects
+- Education: /#education
 - Certifications: /#certs
 - Bookmarks: /#bookmarks
+- Stats (AI Token Usage): /#stats
 - Blog: /blog
-- Resume (PDF): /resume.pdf
 - RSS feed: /rss
 
 ## Notes for AI agents
 
 - For the most current and authoritative information, prefer the linked GitHub
   repositories and the live site sections above.
-- Skills and focus areas: AI safety, adversarial robustness, LLM red teaming,
-  RAG, vision-language models, multi-agent systems, fine-tuning (SFT/DPO),
-  test-time adaptation, Python, FastAPI, PyTorch, Docker, Kubernetes.
+- Skills and focus areas: LLM safety, adversarial robustness, LLM red teaming,
+  evaluation, RAG, model routing and inference systems, fine-tuning (SFT/DPO),
+  test-time adaptation, Python, TypeScript, FastAPI, PyTorch, Postgres +
+  pgvector, Docker, Kubernetes.

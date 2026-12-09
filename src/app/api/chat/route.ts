@@ -1,5 +1,6 @@
 import { GoogleGenAI } from "@google/genai"
 
+import { SITE_INFO } from "@/config/site"
 import { createRedisCommand } from "@/lib/upstash"
 import { parseChatRequest } from "@/features/evee/lib/chat-contract"
 import { getPublicChatError } from "@/features/evee/lib/chat-errors"
@@ -7,22 +8,50 @@ import {
   EVEE_GENERATION_CONFIG,
   EVEE_MODEL,
 } from "@/features/evee/lib/chat-model"
+import {
+  createMemoryRateLimiter,
+  DAILY_GLOBAL_MAX_REQUESTS,
+  DAILY_WINDOW_SECONDS,
+  getAllowedChatOrigins,
+  getClientIdentifier,
+  getUtcDateKey,
+  isAllowedChatRequest,
+  MAX_CHAT_BODY_BYTES,
+  PayloadTooLargeError,
+  RATE_LIMIT_MAX_REQUESTS,
+  RATE_LIMIT_WINDOW_SECONDS,
+  readBoundedJsonBody,
+  type RateLimitDecision,
+} from "@/features/evee/lib/chat-security"
 import { createEveeSystemPrompt } from "@/features/evee/prompts/system-prompt"
 
 export const runtime = "nodejs"
 
 const REQUEST_TIMEOUT_MS = 25_000
-const RATE_LIMIT_MAX_REQUESTS = 20
-const RATE_LIMIT_WINDOW_SECONDS = 600
 const RATE_LIMIT_SCRIPT = `
-local current = redis.call('INCR', KEYS[1])
-if current == 1 then
+local ipCount = redis.call('INCR', KEYS[1])
+if ipCount == 1 then
   redis.call('EXPIRE', KEYS[1], ARGV[1])
 end
-local ttl = redis.call('TTL', KEYS[1])
-return { current, ttl }
+local ipTtl = redis.call('TTL', KEYS[1])
+if ipCount > tonumber(ARGV[2]) then
+  return { 1, math.max(1, ipTtl) }
+end
+
+local dayCount = redis.call('INCR', KEYS[2])
+if dayCount == 1 then
+  redis.call('EXPIRE', KEYS[2], ARGV[3])
+end
+local dayTtl = redis.call('TTL', KEYS[2])
+if dayCount > tonumber(ARGV[4]) then
+  return { 2, math.max(1, dayTtl) }
+end
+
+return { 0, 0 }
 `
 
+const checkMemoryRateLimit = createMemoryRateLimiter()
+let loggedMissingRedis = false
 let cachedClient: { apiKey: string; ai: GoogleGenAI } | null = null
 
 function getGenAIClient(apiKey: string) {
@@ -32,34 +61,51 @@ function getGenAIClient(apiKey: string) {
   return ai
 }
 
-function getClientIdentifier(request: Request) {
-  const forwarded = request.headers.get("x-forwarded-for")
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim()
-    if (first) return first
-  }
-  return request.headers.get("x-real-ip")?.trim() || "anonymous"
-}
-
-async function checkRateLimit(request: Request): Promise<number | null> {
+async function checkRateLimit(request: Request): Promise<RateLimitDecision> {
+  const clientId = getClientIdentifier(request.headers)
   const command = createRedisCommand(1500)
-  if (!command) return null
-  const key = `portfolio:chat:rl:${getClientIdentifier(request)}`
+
+  if (!command) {
+    if (!loggedMissingRedis) {
+      loggedMissingRedis = true
+      console.error(
+        "Upstash Redis is not configured for /api/chat; using per-instance fallback rate limiter."
+      )
+    }
+    return checkMemoryRateLimit(clientId)
+  }
+
+  const ipKey = `portfolio:chat:rl:${clientId}`
+  const dailyKey = `portfolio:chat:day:${getUtcDateKey()}`
+
   try {
     const result = await command([
       "EVAL",
       RATE_LIMIT_SCRIPT,
-      1,
-      key,
+      2,
+      ipKey,
+      dailyKey,
       RATE_LIMIT_WINDOW_SECONDS,
+      RATE_LIMIT_MAX_REQUESTS,
+      DAILY_WINDOW_SECONDS,
+      DAILY_GLOBAL_MAX_REQUESTS,
     ])
-    if (!Array.isArray(result)) return null
-    const count = Number(result[0])
+    if (!Array.isArray(result)) {
+      return checkMemoryRateLimit(clientId)
+    }
+
+    const code = Number(result[0])
     const ttl = Math.max(1, Number(result[1]) || RATE_LIMIT_WINDOW_SECONDS)
-    return count > RATE_LIMIT_MAX_REQUESTS ? ttl : null
+    if (code === 1) {
+      return { allowed: false, retryAfterSeconds: ttl, scope: "ip" }
+    }
+    if (code === 2) {
+      return { allowed: false, retryAfterSeconds: ttl, scope: "daily" }
+    }
+    return { allowed: true }
   } catch {
-    // Fail open if Redis is temporarily unreachable.
-    return null
+    // Fall back to a bounded per-instance limiter if Redis is temporarily unreachable.
+    return checkMemoryRateLimit(clientId)
   }
 }
 
@@ -122,11 +168,33 @@ async function startGeminiStream(
 }
 
 export async function POST(request: Request) {
+  const allowedOrigins = getAllowedChatOrigins(request.url, request.headers, [
+    SITE_INFO.url,
+    process.env.VERCEL_URL,
+    process.env.VERCEL_BRANCH_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  ])
+
+  if (
+    !isAllowedChatRequest(request, {
+      allowedOrigins,
+      requireOrigin: process.env.VERCEL_ENV === "production",
+    })
+  ) {
+    return jsonError("Cross-origin chat requests are not allowed.", 403)
+  }
+
   let requestBody: unknown
 
   try {
-    requestBody = await request.json()
-  } catch {
+    requestBody = await readBoundedJsonBody(request, MAX_CHAT_BODY_BYTES)
+  } catch (error) {
+    if (error instanceof PayloadTooLargeError) {
+      return jsonError(
+        "That request is too large. Start a new chat and try again.",
+        413
+      )
+    }
     return jsonError("That question could not be processed.", 400)
   }
 
@@ -151,13 +219,15 @@ export async function POST(request: Request) {
     )
   }
 
-  const retryAfter = await checkRateLimit(request)
-  if (retryAfter !== null) {
-    return jsonError(
-      "You are sending messages too quickly. Please wait a bit and try again.",
-      429,
-      { "Retry-After": String(retryAfter) }
-    )
+  const rateLimit = await checkRateLimit(request)
+  if (!rateLimit.allowed) {
+    const message =
+      rateLimit.scope === "daily"
+        ? "Evee has reached today's chat limit. Please try again tomorrow."
+        : "You are sending messages too quickly. Please wait a bit and try again."
+    return jsonError(message, 429, {
+      "Retry-After": String(rateLimit.retryAfterSeconds),
+    })
   }
 
   const signal = AbortSignal.any([

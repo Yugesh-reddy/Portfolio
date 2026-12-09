@@ -1,6 +1,7 @@
 import type { Metadata } from "next"
 import type { ProfilePage as PageSchema, WithContext } from "schema-dts"
 
+import { SITE_INFO } from "@/config/site"
 import { Reveal } from "@/components/motion/reveal"
 import { SeparatorHatch as Separator } from "@/components/separator-hatch"
 import { About } from "@/features/portfolio/components/about"
@@ -17,6 +18,8 @@ import { Projects } from "@/features/portfolio/components/projects"
 import { SocialLinks } from "@/features/portfolio/components/social-links"
 import { Stats } from "@/features/portfolio/components/stats"
 import { TechStack } from "@/features/portfolio/components/tech-stack"
+import { EDUCATION } from "@/features/portfolio/data/education"
+import { SOCIAL_LINKS } from "@/features/portfolio/data/social-links"
 import { USER } from "@/features/portfolio/data/user"
 
 export const metadata: Metadata = {
@@ -113,7 +116,16 @@ function getPageJsonLd(): WithContext<PageSchema> {
       "@type": "Person",
       name: USER.displayName,
       identifier: USER.username,
-      image: USER.avatar,
+      url: SITE_INFO.url,
+      jobTitle: USER.jobTitle,
+      description: USER.bio,
+      image: new URL(USER.avatar, SITE_INFO.url).href,
+      sameAs: SOCIAL_LINKS.map((link) => link.href),
+      alumniOf: EDUCATION.map((item) => ({
+        "@type": "CollegeOrUniversity",
+        name: item.institution,
+        sameAs: item.institutionUrl,
+      })),
     },
   }
 }

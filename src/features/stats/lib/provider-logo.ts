@@ -1,4 +1,4 @@
-const MODELS_DEV_LOGO_BASE = "https://models.dev/logos"
+const PROVIDER_LOGO_BASE = "/icons/providers"
 
 const MODEL_PROVIDER_RULES: { match: RegExp; provider: string }[] = [
   { match: /^cursor-grok/u, provider: "xai" },
@@ -31,8 +31,16 @@ const AGENT_PROVIDERS: Record<string, string> = {
   opencode: "opencode",
 }
 
+export const PROVIDER_LOGO_SLUGS = [
+  ...new Set([
+    ...MODEL_PROVIDER_RULES.map((entry) => entry.provider),
+    ...Object.values(AGENT_PROVIDERS),
+    "unknown",
+  ]),
+]
+
 function providerLogoUrl(provider: string) {
-  return `${MODELS_DEV_LOGO_BASE}/${provider}.svg`
+  return `${PROVIDER_LOGO_BASE}/${provider}.svg`
 }
 
 export function getModelLogoUrl(model: string): string {

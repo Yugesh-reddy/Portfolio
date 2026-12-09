@@ -28,7 +28,7 @@ export function Stats() {
       </PanelHeader>
 
       <Suspense fallback={<StatsFallback />}>
-        <TokensSection embedded />
+        <TokensSection />
       </Suspense>
     </Panel>
   )

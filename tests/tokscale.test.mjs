@@ -1,4 +1,5 @@
 import assert from "node:assert/strict"
+import { existsSync } from "node:fs"
 import test from "node:test"
 
 const modulePath = new URL(
@@ -211,23 +212,84 @@ test("does not select an inactive date as the highest cost day", async () => {
   assert.equal(insights.biggestDay, null)
 })
 
-test("resolves Tokscale model and agent names to provider logos", async () => {
-  const { getAgentLogoUrl, getModelLogoUrl } = await import(
-    providerModulePath.href
-  )
+test("builds compact chart series, daily breakdown, and monthly summary", async () => {
+  const {
+    buildTokscaleInsights,
+    getActiveTokscaleSeries,
+    toCompactSeries,
+    toDailyBreakdown,
+    toMonthlySummary,
+  } = await import(modulePath.href)
+
+  const insights = buildTokscaleInsights({
+    ...rawData,
+    dateRange: {
+      start: "2026-02-01",
+      end: "2026-03-01",
+    },
+    contributions: [
+      ...rawData.contributions,
+      {
+        date: "2026-03-01T00:00:00.000Z",
+        totals: { tokens: 150, cost: 1.2345, messages: 2 },
+        clients: [
+          {
+            client: "claude",
+            cost: 1.2345,
+            models: { "claude-opus-4": { tokens: 150, cost: 1.2345 } },
+          },
+        ],
+      },
+    ],
+  })
+
+  const active = getActiveTokscaleSeries(insights.series)
+
+  assert.deepEqual(toCompactSeries(active), [
+    ["2026-02-01", 325, 1],
+    ["2026-02-02", 300, 3.25],
+    ["2026-03-01", 150, 1.23],
+  ])
+
+  assert.deepEqual(toDailyBreakdown(active)["2026-03-01"], {
+    agents: [{ name: "claude", tokens: 150, cost: 1.23 }],
+    models: [{ name: "claude-opus-4", tokens: 150, cost: 1.23 }],
+  })
+
+  assert.deepEqual(toMonthlySummary(insights.series), [
+    { month: "2026-02", activeDays: 2, tokens: 625, cost: 4.25 },
+    { month: "2026-03", activeDays: 1, tokens: 150, cost: 1.23 },
+  ])
+})
+
+test("resolves Tokscale model and agent names to local vendored provider logos", async () => {
+  const { getAgentLogoUrl, getModelLogoUrl, PROVIDER_LOGO_SLUGS } =
+    await import(providerModulePath.href)
 
   assert.equal(
     getModelLogoUrl("cursor-grok-4.6-xhigh"),
-    "https://models.dev/logos/xai.svg"
+    "/icons/providers/xai.svg"
   )
   assert.equal(
     getModelLogoUrl("composer-2.5-fast"),
-    "https://models.dev/logos/cursor.svg"
+    "/icons/providers/cursor.svg"
   )
   assert.equal(
     getModelLogoUrl("claude-opus-5"),
-    "https://models.dev/logos/anthropic.svg"
+    "/icons/providers/anthropic.svg"
   )
-  assert.equal(getAgentLogoUrl("codex"), "https://models.dev/logos/openai.svg")
-  assert.equal(getAgentLogoUrl("cursor"), "https://models.dev/logos/cursor.svg")
+  assert.equal(getAgentLogoUrl("codex"), "/icons/providers/openai.svg")
+  assert.equal(getAgentLogoUrl("cursor"), "/icons/providers/cursor.svg")
+
+  for (const slug of PROVIDER_LOGO_SLUGS) {
+    const fileUrl = new URL(
+      `../public/icons/providers/${slug}.svg`,
+      import.meta.url
+    )
+    assert.equal(
+      existsSync(fileUrl),
+      true,
+      `Missing vendored provider logo: ${slug}.svg`
+    )
+  }
 })

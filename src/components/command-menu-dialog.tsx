@@ -23,6 +23,7 @@ import {
 import { motion, useReducedMotion } from "motion/react"
 import { useTheme } from "next-themes"
 
+import { RESUME_AVAILABLE } from "@/config/site"
 import { trackEvent } from "@/lib/events"
 import { cn } from "@/lib/utils"
 import { useClickSound } from "@/hooks/soundcn/use-click-sound"
@@ -128,12 +129,16 @@ const PORTFOLIO_LINKS: CommandLinkItem[] = [
     kind: "page",
     icon: <Icons.news />,
   },
-  {
-    title: "Resume",
-    href: "/resume",
-    kind: "page",
-    icon: <FileUserIcon />,
-  },
+  ...(RESUME_AVAILABLE
+    ? [
+        {
+          title: "Resume",
+          href: "/resume",
+          kind: "page" as const,
+          icon: <FileUserIcon />,
+        },
+      ]
+    : []),
 ]
 
 const SOCIAL_LINK_ITEMS: CommandLinkItem[] = SOCIAL_LINKS.map((item) => ({
@@ -145,13 +150,17 @@ const SOCIAL_LINK_ITEMS: CommandLinkItem[] = SOCIAL_LINKS.map((item) => ({
 }))
 
 const OTHER_LINK_ITEMS: CommandLinkItem[] = [
-  {
-    title: "Download Resume",
-    href: "/resume.pdf",
-    kind: "link",
-    icon: <DownloadIcon />,
-    openInNewTab: true,
-  },
+  ...(RESUME_AVAILABLE
+    ? [
+        {
+          title: "Download Resume",
+          href: "/resume.pdf",
+          kind: "link" as const,
+          icon: <DownloadIcon />,
+          openInNewTab: true,
+        },
+      ]
+    : []),
   {
     title: "llms.txt",
     href: "/llms.txt",

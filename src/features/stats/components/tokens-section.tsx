@@ -10,10 +10,13 @@ import {
 
 import { getModelLogoUrl } from "../lib/provider-logo"
 import { getTokscaleInsights, TOKSCALE_PROFILE_URL } from "../lib/tokscale"
-import { getActiveTokscaleSeries } from "../lib/tokscale-parser"
+import {
+  getActiveTokscaleSeries,
+  toCompactSeries,
+  toMonthlySummary,
+} from "../lib/tokscale-parser"
 import { ProviderLogo } from "./provider-logo"
 import { TokenMetricValue } from "./token-metric-value"
-import type { TokensChartPoint } from "./tokens-chart"
 import { LazyTokensChart } from "./tokens-chart-lazy"
 
 const USD_FORMATTER = new Intl.NumberFormat("en-US", {
@@ -61,23 +64,12 @@ function Metric({
   )
 }
 
-export async function TokensSection({
-  embedded = false,
-}: {
-  embedded?: boolean
-} = {}) {
+export async function TokensSection() {
   const data = await getTokscaleInsights()
-  const Container = embedded ? "div" : "section"
-  const Heading = embedded ? "h3" : "h2"
-  const containerClassName = embedded
-    ? "space-y-4 p-4"
-    : "screen-line-top screen-line-bottom space-y-4 p-4"
 
   if (!data) {
     return (
-      <Container
-        className={embedded ? "p-4" : "screen-line-top screen-line-bottom p-4"}
-      >
+      <div className="p-4">
         <Alert>
           <AlertTitle>Token data is temporarily unavailable</AlertTitle>
           <AlertDescription>
@@ -93,32 +85,22 @@ export async function TokensSection({
             .
           </AlertDescription>
         </Alert>
-      </Container>
+      </div>
     )
   }
 
   const { stats, models, series, biggestDay } = data
   const activeSeries = getActiveTokscaleSeries(series)
   const hasDailyUsage = activeSeries.length > 0
-  const maxTokens = Math.max(...activeSeries.map((point) => point.tokens), 0)
-  const maxCost = Math.max(...activeSeries.map((point) => point.cost), 0)
-
-  const chartData: TokensChartPoint[] = activeSeries.map((point) => ({
-    date: parseISO(point.date.slice(0, 10)),
-    tokens: point.tokens,
-    cost: point.cost,
-    tokensPercent: maxTokens > 0 ? (point.tokens / maxTokens) * 100 : 0,
-    costPercent: maxCost > 0 ? (point.cost / maxCost) * 100 : 0,
-    agents: point.agents,
-    models: point.models,
-  }))
+  const compactSeries = toCompactSeries(activeSeries)
+  const monthlySummary = toMonthlySummary(activeSeries)
 
   return (
-    <Container className={containerClassName}>
+    <div className="space-y-4 p-4">
       <div>
-        <Heading className="font-heading text-lg font-medium tracking-tight">
+        <h3 className="font-heading text-lg font-medium tracking-tight">
           AI Token Usage
-        </Heading>
+        </h3>
         <p className="mt-1 max-w-xl text-sm text-muted-foreground">
           Usage from the coding agents and models I build with, synced from{" "}
           <a
@@ -188,15 +170,13 @@ export async function TokensSection({
           />
         </dl>
 
-        {embedded ? (
-          <HandwrittenNote
-            className="top-4 left-full ml-6 hidden w-32 flex-col items-start lg:flex"
-            aria-hidden
-          >
-            <span className="rotate-3">building with AI, measured</span>
-            <HandwrittenArrow className="mt-1 size-7 rotate-3" />
-          </HandwrittenNote>
-        ) : null}
+        <HandwrittenNote
+          className="top-4 left-full ml-6 hidden w-32 flex-col items-start lg:flex"
+          aria-hidden
+        >
+          <span className="rotate-3">building with AI, measured</span>
+          <HandwrittenArrow className="mt-1 size-7 rotate-3" />
+        </HandwrittenNote>
       </div>
 
       {hasDailyUsage ? (
@@ -204,14 +184,14 @@ export async function TokensSection({
           <p className="sr-only" id="token-usage-chart-description">
             Daily token and estimated cost lines for recorded usage days. Data
             from January to June 2026 is incomplete because local Claude Code
-            history was lost. Detailed data for active days follows the chart.
+            history was lost. A monthly usage summary follows the chart.
           </p>
           <div
             aria-describedby="token-usage-chart-description"
             aria-label={`Daily AI token usage from ${format(parseISO(data.startDate), "dd MMM yyyy")} to ${format(parseISO(data.endDate), "dd MMM yyyy")}`}
             role="img"
           >
-            <LazyTokensChart data={chartData} />
+            <LazyTokensChart series={compactSeries} />
           </div>
           <div className="mt-3 flex flex-col gap-2 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-center gap-4">
@@ -233,42 +213,23 @@ export async function TokensSection({
           <div className="sr-only">
             <table>
               <caption>
-                AI token usage for recorded active days. Dates without available
-                usage are omitted from the chart.
+                Monthly AI token usage summary for recorded active days.
               </caption>
               <thead>
                 <tr>
-                  <th>Date</th>
+                  <th>Month</th>
+                  <th>Active days</th>
                   <th>Tokens</th>
                   <th>Estimated cost</th>
-                  <th>Agents</th>
-                  <th>Models</th>
                 </tr>
               </thead>
               <tbody>
-                {activeSeries.map((point) => (
-                  <tr key={point.date}>
-                    <td>
-                      {format(parseISO(point.date.slice(0, 10)), "dd MMM yyyy")}
-                    </td>
-                    <td>{point.tokens}</td>
-                    <td>{USD_FORMATTER.format(point.cost)}</td>
-                    <td>
-                      {point.agents
-                        .map(
-                          (entry) =>
-                            `${entry.name}: ${formatCompactNumber(entry.tokens)} tokens, ${USD_FORMATTER.format(entry.cost)}`
-                        )
-                        .join("; ") || "None"}
-                    </td>
-                    <td>
-                      {point.models
-                        .map(
-                          (entry) =>
-                            `${entry.name}: ${formatCompactNumber(entry.tokens)} tokens, ${USD_FORMATTER.format(entry.cost)}`
-                        )
-                        .join("; ") || "None"}
-                    </td>
+                {monthlySummary.map((entry) => (
+                  <tr key={entry.month}>
+                    <td>{format(parseISO(`${entry.month}-01`), "MMM yyyy")}</td>
+                    <td>{entry.activeDays}</td>
+                    <td>{formatCompactNumber(entry.tokens)}</td>
+                    <td>{USD_FORMATTER.format(entry.cost)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -322,6 +283,6 @@ export async function TokensSection({
           </table>
         </div>
       ) : null}
-    </Container>
+    </div>
   )
 }

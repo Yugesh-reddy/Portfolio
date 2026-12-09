@@ -17,7 +17,7 @@ export const USER: User = {
   address: "Chicago, IL, USA",
   phoneNumber: "",
   email: "eXVnZXNocmVkZHlzYXBwaWRpQGdtYWlsLmNvbQ==",
-  website: "https://github.com/Yugesh-reddy",
+  website: "https://yugeshsappidi.me",
   jobTitle: "AI Engineer",
   jobs: [
     {
@@ -34,7 +34,7 @@ At UI Health, I built a clinical RAG system over patient records that answers ov
 
 I build with strong baselines, confidence intervals, and ablations, and I document the results even when they challenge my approach. Red teaming taught me to trust a system only after a serious attempt to break it.
 `,
-  avatar: "/yugesh.png",
+  avatar: "/yugesh-avatar.webp",
   avatarVariants: {
     lightOff: "/yugesh-avatar.webp",
     lightOn: "/yugesh-avatar.webp",

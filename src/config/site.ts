@@ -1,9 +1,19 @@
 import type { NavItem } from "@/types/nav"
 import { USER } from "@/features/portfolio/data/user"
 
+const DEFAULT_SITE_URL = "https://yugeshsappidi.me"
+const VERCEL_PRODUCTION_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : undefined
+
+export const RESUME_AVAILABLE = false
+
 export const SITE_INFO = {
   name: USER.displayName,
-  url: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+  url:
+    process.env.NEXT_PUBLIC_APP_URL ||
+    VERCEL_PRODUCTION_URL ||
+    DEFAULT_SITE_URL,
   ogImage: USER.ogImage,
   ogImageLight: USER.ogImageLight,
   description: USER.bio,
@@ -30,10 +40,14 @@ export const MAIN_NAV: NavItem[] = [
     title: "Blog",
     href: "/blog",
   },
-  {
-    title: "Resume",
-    href: "/resume",
-  },
+  ...(RESUME_AVAILABLE
+    ? [
+        {
+          title: "Resume",
+          href: "/resume",
+        },
+      ]
+    : []),
 ]
 
 export const MOBILE_NAV: NavItem[] = [
@@ -44,7 +58,7 @@ export const MOBILE_NAV: NavItem[] = [
   ...MAIN_NAV,
 ]
 
-export const X_HANDLE = "@yugeshreddy"
+export const X_HANDLE = "@Yugeshsapp"
 export const GITHUB_USERNAME = "yugesh-reddy"
 export const SOURCE_CODE_GITHUB_REPO = "Yugesh-reddy/Portfolio"
 export const SOURCE_CODE_GITHUB_URL =

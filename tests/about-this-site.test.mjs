@@ -14,6 +14,20 @@ test("the homepage renders the standalone About this site footer", async (t) => 
   const html = await response.text()
 
   assert.equal(response.status, 200)
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff")
+  assert.equal(response.headers.get("x-frame-options"), "DENY")
+  assert.equal(
+    response.headers.get("referrer-policy"),
+    "strict-origin-when-cross-origin"
+  )
+  assert.match(
+    response.headers.get("content-security-policy") ?? "",
+    /frame-ancestors 'none'/
+  )
+  assert.match(html, /id="stats"/)
+  assert.match(html, /brick by brick/)
+  assert.doesNotMatch(html, />After hours</)
+  assert.doesNotMatch(html, /href="\/resume"/)
   assert.match(html, />About this site<\/h2>/)
   assert.match(html, />Deployed on</)
   assert.match(html, />Source code</)

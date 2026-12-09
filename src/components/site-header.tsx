@@ -35,10 +35,7 @@ export function SiteHeader() {
 
         <div className="flex-1" />
 
-        {/* Temporarily hide Resume in the top navigation. */}
-        <NavDesktop
-          items={MAIN_NAV.filter((item) => item.href !== "/resume")}
-        />
+        <NavDesktop items={MAIN_NAV} />
 
         <div className="flex items-center max-sm:*:data-[slot=command-menu-trigger]:hidden">
           <CommandMenu docs={docPreviews} enabledHotkeys showEveeTrigger />

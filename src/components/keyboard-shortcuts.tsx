@@ -18,8 +18,7 @@ export function KeyboardShortcuts() {
 
   useHotkeys("g>h", () => navigate("/", "g>h"))
   useHotkeys("g>l", () => navigate("/blog", "g>l"))
-  useHotkeys("g>s", () => navigate("/sponsors", "g>s"))
-  useHotkeys("g>t", () => navigate("/testimonials", "g>t"))
+  useHotkeys("g>s", () => navigate("/#stats", "g>s"))
 
   return null
 }

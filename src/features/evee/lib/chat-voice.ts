@@ -50,6 +50,21 @@ function compactReply(text: string) {
   return compact.length <= 280 ? compact : `${compact.slice(0, 277)}...`
 }
 
+export function sanitizeUntrustedReply(reply: string) {
+  return reply
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/<\/?untrusted_prior_replies>/gi, "")
+    .trim()
+}
+
+export function formatUntrustedPriorReplies(replies: string[]) {
+  if (replies.length === 0) return "- No earlier Evee replies in this chat."
+
+  return replies
+    .map((reply, index) => `${index + 1}. ${sanitizeUntrustedReply(reply)}`)
+    .join("\n")
+}
+
 export function getEveeVoiceContext(messages: EveeVoiceMessage[]) {
   const assistantReplies = messages.filter(
     (message) => message.role === "assistant"
